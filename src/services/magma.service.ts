@@ -1,5 +1,5 @@
-
 import { env } from "../config/env";
+import { volcanoSyncService } from "../services/volcano-sync.service";
 
 type TokenResponse = {
   token: string;
@@ -180,9 +180,23 @@ class MagmaService {
     return this.get("/api/v2/volcano/list/status");
   }
 
-  async getVolcanoStatusDates() {
-    return this.get("/api/v2/volcano/list/status-date");
+  
+magmaRouter.post("/volcanoes/sync", async (_req, res, next) => {
+  try {
+    const result = await volcanoSyncService.syncVolcanoes();
+
+    res.json({
+      success: true,
+      source: "MAGMA Indonesia, PVMBG",
+      syncedAt: new Date().toISOString(),
+      result,
+    });
+  } catch (error) {
+    next(error);
   }
+});
+
+
 }
 
 export const magmaService = new MagmaService();
