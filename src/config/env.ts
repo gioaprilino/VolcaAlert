@@ -1,14 +1,23 @@
-import "dotenv/config";
 import { z } from "zod";
 
-const schema = z.object({
-  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
-  PORT: z.coerce.number().int().positive().default(4000),
-  DATABASE_URL: z.string().min(1),
+const envSchema = z.object({
+  NODE_ENV: z
+    .enum(["development", "test", "production"])
+    .default("development"),
+
+  PORT: z.coerce.number().default(4000),
+
+  DATABASE_URL: z.string(),
+
   CORS_ORIGIN: z.string().default("http://localhost:3000"),
-  MAGMA_BASE_URL: z.string().url().optional().or(z.literal("")),
+
+  MAGMA_BASE_URL: z.string().optional(),
   MAGMA_APP_ID: z.string().optional(),
-  MAGMA_SECRET_KEY: z.string().optional()
+  MAGMA_SECRET_KEY: z.string().optional(),
+
+  // MAGMA authentication
+  MAGMA_BEARER_TOKEN: z.string().optional(),
+  MAGMA_BEARER_TOKEN_EXPIRES_AT: z.string().optional(),
 });
 
-export const env = schema.parse(process.env);
+export const env = envSchema.parse(process.env);
