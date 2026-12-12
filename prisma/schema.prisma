@@ -1,3 +1,4 @@
+
 generator client {
   provider = "prisma-client-js"
 }
@@ -15,16 +16,61 @@ enum ContentStatus {
   PUBLISHED
 }
 
+// ==========================================
+// MASTER DATA: VOLCANO
+// Menyimpan kondisi terkini setiap gunung api
+// ==========================================
+
+model Volcano {
+  code             String   @id
+  smithsonianId    String?
+  name             String
+  regency          String?
+  province         String?
+  city             String?
+  elevation        Float?
+  longitude        Float?
+  latitude         Float?
+  activityLevel    Int?
+  hasVona          Boolean  @default(false)
+  sourceUrl        String?
+  sourceUpdatedAt  DateTime? @db.Date
+  lastFetchedAt    DateTime?
+  rawData          Json
+
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  snapshots        VolcanoSnapshot[]
+  generatedContents GeneratedContent[]
+
+  @@index([province])
+  @@index([activityLevel])
+  @@index([lastFetchedAt])
+}
+
+// ==========================================
+// HISTORI: VOLCANO SNAPSHOT
+// Menyimpan rekaman data setiap sinkronisasi
+// ==========================================
+
 model VolcanoSnapshot {
-  id             String   @id @default(cuid())
-  volcanoCode    String
-  volcanoName    String
-  activityLevel  String?
-  sourceUpdatedAt DateTime?
-  fetchedAt      DateTime @default(now())
-  rawData        Json
+  id              String   @id @default(cuid())
+  volcanoCode     String
+  activityLevel   Int?
+  hasVona         Boolean  @default(false)
+  sourceUpdatedAt DateTime? @db.Date
+  fetchedAt       DateTime @default(now())
+  rawData         Json
+
+  volcano         Volcano  @relation(fields: [volcanoCode], references: [code], onDelete: Restrict)
+
   @@index([volcanoCode, fetchedAt])
 }
+
+// ==========================================
+// AI CONTENT MANAGEMENT
+// ==========================================
 
 model GeneratedContent {
   id             String        @id @default(cuid())
@@ -40,8 +86,16 @@ model GeneratedContent {
   reviewNote     String?       @db.Text
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
+
+  volcano        Volcano       @relation(fields: [volcanoCode], references: [code], onDelete: Restrict)
+
   @@index([status, createdAt])
+  @@index([volcanoCode])
 }
+
+// ==========================================
+// INTEGRATION LOG
+// ==========================================
 
 model IntegrationLog {
   id          String   @id @default(cuid())
@@ -51,5 +105,7 @@ model IntegrationLog {
   statusCode  Int?
   message     String?  @db.Text
   createdAt   DateTime @default(now())
+
   @@index([provider, createdAt])
 }
+
