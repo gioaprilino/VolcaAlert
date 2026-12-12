@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ContentStatus {
+  DRAFT
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+  PUBLISHED
+}
+
+model VolcanoSnapshot {
+  id             String   @id @default(cuid())
+  volcanoCode    String
+  volcanoName    String
+  activityLevel  String?
+  sourceUpdatedAt DateTime?
+  fetchedAt      DateTime @default(now())
+  rawData        Json
+  @@index([volcanoCode, fetchedAt])
+}
+
+model GeneratedContent {
+  id             String        @id @default(cuid())
+  volcanoCode    String
+  title          String
+  body           String        @db.Text
+  summary        String?       @db.Text
+  sourceName     String        @default("MAGMA Indonesia, PVMBG")
+  sourceIssuedAt DateTime?
+  status         ContentStatus @default(DRAFT)
+  reviewedBy     String?
+  reviewedAt     DateTime?
+  reviewNote     String?       @db.Text
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  @@index([status, createdAt])
+}
+
+model IntegrationLog {
+  id          String   @id @default(cuid())
+  provider    String
+  action      String
+  success     Boolean
+  statusCode  Int?
+  message     String?  @db.Text
+  createdAt   DateTime @default(now())
+  @@index([provider, createdAt])
+}
