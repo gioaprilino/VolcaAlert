@@ -5,6 +5,7 @@ import { env } from "./config/env";
 import { healthRouter } from "./routes/health.routes";
 import { magmaRouter } from "./routes/magma.routes";
 import { volcanoRouter } from "./routes/volcano.routes";
+import { articleRouter } from "./routes/article.routes";
 
 const app = express();
 
@@ -15,6 +16,7 @@ app.use(express.json({ limit: "1mb" }));
 app.use("/api/health", healthRouter);
 app.use("/api/magma", magmaRouter);
 app.use("/api/volcanoes", volcanoRouter);
+app.use("/api/articles", articleRouter);
 
 app.use(((error, _req, res, _next) => {
   const message = error instanceof Error ? error.message : "Internal server error";

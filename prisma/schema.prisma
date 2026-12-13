@@ -18,30 +18,29 @@ enum ContentStatus {
 
 // ==========================================
 // MASTER DATA: VOLCANO
-// Menyimpan kondisi terkini setiap gunung api
 // ==========================================
 
 model Volcano {
-  code             String   @id
-  smithsonianId    String?
-  name             String
-  regency          String?
-  province         String?
-  city             String?
-  elevation        Float?
-  longitude        Float?
-  latitude         Float?
-  activityLevel    Int?
-  hasVona          Boolean  @default(false)
-  sourceUrl        String?
-  sourceUpdatedAt  DateTime? @db.Date
-  lastFetchedAt    DateTime?
-  rawData          Json
+  code              String   @id
+  smithsonianId     String?
+  name              String
+  regency           String?
+  province          String?
+  city              String?
+  elevation         Float?
+  longitude         Float?
+  latitude          Float?
+  activityLevel     Int?
+  hasVona           Boolean  @default(false)
+  sourceUrl         String?
+  sourceUpdatedAt   DateTime? @db.Date
+  lastFetchedAt     DateTime?
+  rawData           Json
 
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
 
-  snapshots        VolcanoSnapshot[]
+  snapshots         VolcanoSnapshot[]
   generatedContents GeneratedContent[]
 
   @@index([province])
@@ -51,7 +50,6 @@ model Volcano {
 
 // ==========================================
 // HISTORI: VOLCANO SNAPSHOT
-// Menyimpan rekaman data setiap sinkronisasi
 // ==========================================
 
 model VolcanoSnapshot {
@@ -69,25 +67,37 @@ model VolcanoSnapshot {
 }
 
 // ==========================================
-// AI CONTENT MANAGEMENT
+// TEMPLATE-BASED CONTENT MANAGEMENT
 // ==========================================
 
 model GeneratedContent {
-  id             String        @id @default(cuid())
-  volcanoCode    String
-  title          String
-  body           String        @db.Text
-  summary        String?       @db.Text
-  sourceName     String        @default("MAGMA Indonesia, PVMBG")
-  sourceIssuedAt DateTime?
-  status         ContentStatus @default(DRAFT)
-  reviewedBy     String?
-  reviewedAt     DateTime?
-  reviewNote     String?       @db.Text
-  createdAt      DateTime      @default(now())
-  updatedAt      DateTime      @updatedAt
+  id                String        @id @default(cuid())
+  volcanoCode       String
 
-  volcano        Volcano       @relation(fields: [volcanoCode], references: [code], onDelete: Restrict)
+  title             String
+  body              String        @db.Text
+  summary           String?       @db.Text
+
+  // Template metadata
+  templateKey       String?
+  templateVersion   String        @default("1.0.0")
+
+  // Source metadata
+  sourceName        String        @default("MAGMA Indonesia, PVMBG")
+  sourceIssuedAt    DateTime?
+  sourceFetchedAt   DateTime?
+  sourceFingerprint String?       @unique
+
+  // Human approval workflow
+  status            ContentStatus @default(DRAFT)
+  reviewedBy        String?
+  reviewedAt        DateTime?
+  reviewNote        String?       @db.Text
+
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  volcano           Volcano       @relation(fields: [volcanoCode], references: [code], onDelete: Restrict)
 
   @@index([status, createdAt])
   @@index([volcanoCode])
