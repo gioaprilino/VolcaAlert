@@ -19,6 +19,12 @@ const envSchema = z.object({
   // MAGMA authentication
   MAGMA_BEARER_TOKEN: z.string().optional(),
   MAGMA_BEARER_TOKEN_EXPIRES_AT: z.string().optional(),
+
+JWT_SECRET: z.string().min(32),
+
+BOOTSTRAP_ADMIN_NAME: z.string().optional(),
+BOOTSTRAP_ADMIN_EMAIL: z.string().email().optional(),
+BOOTSTRAP_ADMIN_PASSWORD: z.string().min(12).optional(),
 });
 
 export const env = envSchema.parse(process.env);

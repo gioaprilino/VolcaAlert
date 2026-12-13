@@ -34,6 +34,12 @@ enum WorkflowActorRole {
   SYSTEM
 }
 
+enum UserRole {
+  ADMIN
+  EDITOR
+  APPROVER
+}
+
 // ==========================================
 // MASTER DATA: VOLCANO
 // ==========================================
@@ -142,6 +148,29 @@ model ArticleWorkflowHistory {
   @@index([contentId, createdAt])
   @@index([action, createdAt])
   @@index([actorId, createdAt])
+}
+
+// ==========================================
+// INTERNAL USER MANAGEMENT
+// ==========================================
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         UserRole
+  isActive     Boolean  @default(true)
+
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  createdBy    User?   @relation("UserCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  createdUsers User[]  @relation("UserCreator")
+
+  @@index([role])
+  @@index([isActive])
 }
 
 // ==========================================
