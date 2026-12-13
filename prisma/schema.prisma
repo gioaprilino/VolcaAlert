@@ -1,4 +1,3 @@
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -11,9 +10,28 @@ datasource db {
 enum ContentStatus {
   DRAFT
   PENDING_REVIEW
+  PENDING_APPROVAL
   APPROVED
   REJECTED
   PUBLISHED
+}
+
+enum WorkflowAction {
+  DRAFT_CREATED
+  DRAFT_UPDATED
+  SUBMITTED_FOR_REVIEW
+  RETURNED_FOR_REVISION
+  SUBMITTED_FOR_APPROVAL
+  APPROVED
+  REJECTED
+  PUBLISHED
+}
+
+enum WorkflowActorRole {
+  EDITOR
+  APPROVER
+  ADMIN
+  SYSTEM
 }
 
 // ==========================================
@@ -21,24 +39,24 @@ enum ContentStatus {
 // ==========================================
 
 model Volcano {
-  code              String   @id
-  smithsonianId     String?
-  name              String
-  regency           String?
-  province          String?
-  city              String?
-  elevation         Float?
-  longitude         Float?
-  latitude          Float?
-  activityLevel     Int?
-  hasVona           Boolean  @default(false)
-  sourceUrl         String?
-  sourceUpdatedAt   DateTime? @db.Date
-  lastFetchedAt     DateTime?
-  rawData           Json
+  code            String    @id
+  smithsonianId   String?
+  name            String
+  regency         String?
+  province        String?
+  city            String?
+  elevation       Float?
+  longitude       Float?
+  latitude        Float?
+  activityLevel   Int?
+  hasVona         Boolean   @default(false)
+  sourceUrl       String?
+  sourceUpdatedAt DateTime? @db.Date
+  lastFetchedAt   DateTime?
+  rawData         Json
 
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   snapshots         VolcanoSnapshot[]
   generatedContents GeneratedContent[]
@@ -49,19 +67,19 @@ model Volcano {
 }
 
 // ==========================================
-// HISTORI: VOLCANO SNAPSHOT
+// VOLCANO SNAPSHOT HISTORY
 // ==========================================
 
 model VolcanoSnapshot {
-  id              String   @id @default(cuid())
+  id              String    @id @default(cuid())
   volcanoCode     String
   activityLevel   Int?
-  hasVona         Boolean  @default(false)
+  hasVona         Boolean   @default(false)
   sourceUpdatedAt DateTime? @db.Date
-  fetchedAt       DateTime @default(now())
+  fetchedAt       DateTime  @default(now())
   rawData         Json
 
-  volcano         Volcano  @relation(fields: [volcanoCode], references: [code], onDelete: Restrict)
+  volcano Volcano @relation(fields: [volcanoCode], references: [code], onDelete: Restrict)
 
   @@index([volcanoCode, fetchedAt])
 }
@@ -71,36 +89,59 @@ model VolcanoSnapshot {
 // ==========================================
 
 model GeneratedContent {
-  id                String        @id @default(cuid())
-  volcanoCode       String
+  id          String @id @default(cuid())
+  volcanoCode String
 
-  title             String
-  body              String        @db.Text
-  summary           String?       @db.Text
+  title   String
+  body    String  @db.Text
+  summary String? @db.Text
 
   // Template metadata
-  templateKey       String?
-  templateVersion   String        @default("1.0.0")
+  templateKey     String?
+  templateVersion String  @default("1.0.0")
 
   // Source metadata
-  sourceName        String        @default("MAGMA Indonesia, PVMBG")
+  sourceName        String    @default("MAGMA Indonesia, PVMBG")
   sourceIssuedAt    DateTime?
   sourceFetchedAt   DateTime?
-  sourceFingerprint String?       @unique
+  sourceFingerprint String?   @unique
 
-  // Human approval workflow
-  status            ContentStatus @default(DRAFT)
-  reviewedBy        String?
-  reviewedAt        DateTime?
-  reviewNote        String?       @db.Text
+  // Workflow state
+  status ContentStatus @default(DRAFT)
 
-  createdAt         DateTime      @default(now())
-  updatedAt         DateTime      @updatedAt
+  // Legacy review fields; retained for backward compatibility
+  reviewedBy String?
+  reviewedAt DateTime?
+  reviewNote String?   @db.Text
 
-  volcano           Volcano       @relation(fields: [volcanoCode], references: [code], onDelete: Restrict)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  volcano         Volcano                  @relation(fields: [volcanoCode], references: [code], onDelete: Restrict)
+  workflowHistory ArticleWorkflowHistory[]
 
   @@index([status, createdAt])
   @@index([volcanoCode])
+}
+
+// ==========================================
+// ARTICLE WORKFLOW AUDIT HISTORY
+// ==========================================
+
+model ArticleWorkflowHistory {
+  id        String            @id @default(cuid())
+  contentId String
+  action    WorkflowAction
+  actorId   String
+  actorRole WorkflowActorRole
+  note      String?           @db.Text
+  createdAt DateTime          @default(now())
+
+  content GeneratedContent @relation(fields: [contentId], references: [id], onDelete: Restrict)
+
+  @@index([contentId, createdAt])
+  @@index([action, createdAt])
+  @@index([actorId, createdAt])
 }
 
 // ==========================================
@@ -108,14 +149,13 @@ model GeneratedContent {
 // ==========================================
 
 model IntegrationLog {
-  id          String   @id @default(cuid())
-  provider    String
-  action      String
-  success     Boolean
-  statusCode  Int?
-  message     String?  @db.Text
-  createdAt   DateTime @default(now())
+  id         String   @id @default(cuid())
+  provider   String
+  action     String
+  success    Boolean
+  statusCode Int?
+  message    String?  @db.Text
+  createdAt  DateTime @default(now())
 
   @@index([provider, createdAt])
 }
-

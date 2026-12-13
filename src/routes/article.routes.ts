@@ -11,6 +11,7 @@ const articleQuerySchema = z.object({
   status: z.enum([
     "DRAFT",
     "PENDING_REVIEW",
+    "PENDING_APPROVAL",
     "APPROVED",
     "REJECTED",
     "PUBLISHED",
