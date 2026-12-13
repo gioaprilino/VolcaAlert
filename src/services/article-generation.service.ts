@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { prisma } from "../lib/prisma";
 import { buildVolcanoArticle } from "./article-template.service";
 
-const TEMPLATE_VERSION = "1.0.0";
+const TEMPLATE_VERSION = "1.0.1";
 
 function createSourceFingerprint(volcano: {
   code: string;

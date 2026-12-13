@@ -57,16 +57,38 @@ function createVariantIndex(code: string, date: Date | null): number {
   return hash % 3;
 }
 
+
 function buildLocation(volcano: VolcanoArticleInput): string {
-  const parts = [
+  const values = [
     volcano.regency,
     volcano.city,
     volcano.province,
-  ].filter((value): value is string => Boolean(value?.trim()));
+  ];
 
-  if (parts.length === 0) return "";
+  const uniqueLocations = new Map<string, string>();
 
-  return ` di wilayah ${parts.join(", ")}`;
+  for (const value of values) {
+    if (!value?.trim()) continue;
+
+    const parts = value
+      .split(",")
+      .map((part) => part.trim())
+      .filter(Boolean);
+
+    for (const part of parts) {
+      const normalized = part.toLowerCase();
+
+      if (!uniqueLocations.has(normalized)) {
+        uniqueLocations.set(normalized, part);
+      }
+    }
+  }
+
+  const location = [...uniqueLocations.values()];
+
+  if (location.length === 0) return "";
+
+  return ` di wilayah ${location.join(", ")}`;
 }
 
 export function buildVolcanoArticle(
