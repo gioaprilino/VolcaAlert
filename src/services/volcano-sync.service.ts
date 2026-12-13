@@ -8,6 +8,7 @@ interface SyncResult {
   total: number;
   created: number;
   updated: number;
+  unchanged: number;
   snapshots: number;
 }
 
@@ -102,6 +103,7 @@ class VolcanoSyncService {
         total: volcanoes.length,
         created: 0,
         updated: 0,
+        unchanged: 0,
         snapshots: 0,
       };
 
